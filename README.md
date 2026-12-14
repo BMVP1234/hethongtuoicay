@@ -26,13 +26,7 @@ make strict    # biên dịch với cảnh báo là lỗi
 make misra     # cppcheck + MISRA addon (cần cài cppcheck)
 ```
 
-## Nạp firmware
-
-1. Sao chép `include/secrets.h.example` thành `include/secrets.h` và điền WiFi, MQTT, mật khẩu OTA. **Không commit file này.**
-2. Mở bằng VS Code + PlatformIO, chọn môi trường `esp32dev`, bấm Upload.
-3. Mở Serial Monitor (115200). Phải thấy dòng `# ADS=1 INA=1 SHT=1 BH1750=1`.
-
-## Nối dây tóm tắt
+## Nối dây 
 
 | Khối | Nối |
 |---|---|
