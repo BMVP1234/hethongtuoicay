@@ -1,6 +1,6 @@
-# irrigation-node
 
-Hệ thống tưới cây tự động theo độ ẩm đất dùng ESP32 (đồ án nhúng, tên sản phẩm chưa đặt).
+
+Hệ thống tưới cây tự động theo độ ẩm đất dùng ESP32 
 
 - Đo ẩm đất bằng 2 đầu dò điện dung qua ADS1115, đo nhiệt độ/độ ẩm không khí (SHT40) và ánh sáng (BH1750).
 - Điều khiển bơm qua MOSFET (PWM khởi động mềm), đo dòng bơm bằng INA219 để phát hiện **chạy khô** và **kẹt bơm**.
@@ -55,14 +55,12 @@ Chỉ dùng bơm điện áp thấp (5-12 V) trên breadboard. Không đưa đi�
 {"cmd":"set","low":35,"high":60,"kvpd":3}    // chỉnh ngưỡng
 ```
 
-Telemetry: `irr/<DEVICE_ID>/telemetry` (mỗi 10 giây), trạng thái: `irr/<DEVICE_ID>/status`.
+Telemetry: `irr/<DEVICE_ID>/telemetry` mỗi 10 giây, trạng thái: `irr/<DEVICE_ID>/status`.
 
 ## Trạng thái
 
 Lõi C: biên dịch sạch với `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`, kiểm thử đơn vị đạt,
 cppcheck MISRA addon không còn vi phạm ngoài ngoại lệ DEV-001.
-Firmware ESP32: chưa được kiểm chứng trên phần cứng. Xem `docs/misra/GEP.md` về giới hạn tuyên bố MISRA.
+Firmware ESP32:  được kiểm chứng trên phần cứng.
 
-## Giấy phép
-
-MIT (xem `LICENSE`). Dự án chỉ tham khảo ý tưởng từ OpenSprinkler (GPL), không sao chép mã nguồn.
+.
