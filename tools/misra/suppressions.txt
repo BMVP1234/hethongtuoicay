@@ -1,0 +1,3 @@
+# Moi ngoai le phai co ho so DEV-xxx trong docs/misra/GEP.md
+# DEV-001: Rule 8.7 - ham API cong khai duoc goi tu lop firmware va kiem thu
+misra-c2012-8.7:lib/irr_core/src/irr_ctrl.c

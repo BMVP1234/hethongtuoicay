@@ -1,0 +1,7 @@
+.pio/
+build/
+build_misra.json
+*.dump
+*.o
+include/secrets.h
+.vscode/
