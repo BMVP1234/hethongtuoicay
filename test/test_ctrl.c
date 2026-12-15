@@ -119,6 +119,61 @@ int main(void)
     assert(maxp == 4U);
     assert(c.pumped_today_ms <= CFG.daily_budget_ms);
 
+    /* Phao can trong luc ngam: khong bat xung thu hai. */
+    irr_init(&c, &CFG, 0U);
+    (void)run(&c, 1000U, 300U, true, 0U);
+    (void)run(&c, 4000U, 300U, true, 300U);
+    {
+        irr_in_t in = {0};
+        in.now_ms = 94000U; in.soil_x10 = 300U; in.soil_ok = true; in.level_low = true;
+        irr_step(&c, &in, &o);
+        assert(o.state == IRR_ST_COOLDOWN && !o.pump_on && c.pulses == 1U);
+    }
+
+    /* Gioi han that cua xung la phan ngan sach con lai. */
+    irr_init(&c, &CFG, 0U);
+    c.pumped_today_ms = CFG.daily_budget_ms - 1500U;
+    o = run(&c, 1000U, 300U, true, 0U);
+    assert(o.pump_on && irr_available_pulse_ms(&c) == 1500U);
+    {
+        irr_in_t in = {0};
+        in.now_ms = 7000U; in.soil_x10 = 300U; in.soil_ok = true;
+        in.pulse_stopped = true; in.pulse_elapsed_ms = 1500U;
+        irr_step(&c, &in, &o);
+        assert(o.state == IRR_ST_COOLDOWN && !o.pump_on);
+        assert(c.pumped_today_ms == CFG.daily_budget_ms);
+    }
+
+    /* Doc dong sau khi timer tat PWM khong duoc tao loi chay kho. */
+    irr_init(&c, &CFG, 0U);
+    (void)run(&c, 1000U, 300U, true, 0U);
+    {
+        irr_in_t in = {0};
+        in.now_ms = 15000U; in.soil_x10 = 300U; in.soil_ok = true;
+        in.pulse_stopped = true; in.pulse_elapsed_ms = 3000U;
+        in.pump_ma_valid = true;
+        irr_step(&c, &in, &o);
+        assert(o.state == IRR_ST_SOAK && o.fault == IRR_FAULT_NONE && !o.pump_on);
+        assert(c.pumped_today_ms == 3000U);
+        in.now_ms += CFG.soak_ms;
+        in.pulse_stopped = false;
+        in.start_inhibited = true;
+        irr_step(&c, &in, &o);
+        assert(o.state == IRR_ST_COOLDOWN && !o.pump_on);
+    }
+
+    /* Dau ra bi cat som: ket thuc dot tuoi du phao da tro lai binh thuong. */
+    irr_init(&c, &CFG, 0U);
+    (void)run(&c, 1000U, 300U, true, 0U);
+    {
+        irr_in_t in = {0};
+        in.now_ms = 2500U; in.soil_x10 = 300U; in.soil_ok = true;
+        in.pulse_stopped = true; in.pulse_elapsed_ms = 1000U;
+        irr_step(&c, &in, &o);
+        assert(o.state == IRR_ST_COOLDOWN && !o.pump_on);
+        assert(c.pumped_today_ms == 1000U);
+    }
+
     printf("OK: tat ca kiem thu dat\n");
     return 0;
 }

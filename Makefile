@@ -15,7 +15,7 @@ strict: build
 	$(CC) $(CFLAGS) -Werror -c $(CORE) -o build/irr_ctrl.o
 
 misra:
-	./tools/misra/run_misra.sh
+	bash tools/misra/run_misra.sh
 
 clean:
 	rm -rf build

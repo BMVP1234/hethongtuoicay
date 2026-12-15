@@ -46,6 +46,9 @@ typedef struct {
     bool     level_low;
     bool     pump_ma_valid;
     bool     manual_req;
+    bool     start_inhibited;   /* platform interlock; applies to every start */
+    bool     pulse_stopped;     /* platform already switched the output off */
+    uint32_t pulse_elapsed_ms;  /* measured duration when pulse_stopped */
 } irr_in_t;
 
 typedef struct {
@@ -67,6 +70,7 @@ typedef struct {
 bool irr_cfg_valid(const irr_cfg_t *cfg);
 void irr_init(irr_ctx_t *ctx, const irr_cfg_t *cfg, uint32_t now_ms);
 void irr_step(irr_ctx_t *ctx, const irr_in_t *in, irr_out_t *out);
+uint32_t irr_available_pulse_ms(const irr_ctx_t *ctx);
 void irr_new_day(irr_ctx_t *ctx);
 void irr_clear_fault(irr_ctx_t *ctx, uint32_t now_ms);
 

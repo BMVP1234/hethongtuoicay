@@ -38,6 +38,16 @@ make misra     # cppcheck + MISRA addon (cần cài cppcheck)
 
 Chỉ dùng bơm điện áp thấp (5-12 V) trên breadboard. Không đưa điện 220 V lên breadboard.
 
+## Build firmware
+
+Sao chép `include/secrets.h.example` thành `include/secrets.h`, điền cấu hình
+thiết bị, rồi chạy `pio run -e esp32dev`. Có thể dùng cấu hình mẫu để kiểm tra build
+trước khi nối phần cứng.
+
+Trên Windows, nếu Xtensa GCC báo `CreateProcess: No such file or directory`
+khi build từ đường dẫn dài, hãy dùng đường dẫn ngắn hơn cho checkout và
+`PLATFORMIO_CORE_DIR`, chẳng hạn qua ổ đĩa ánh xạ bằng `subst`.
+
 ## Lệnh MQTT (topic `irr/<DEVICE_ID>/cmd`)
 
 ```json
@@ -45,16 +55,26 @@ Chỉ dùng bơm điện áp thấp (5-12 V) trên breadboard. Không đưa đi�
 {"cmd":"clear"}                              // xóa lỗi đã khóa (dry_run, stall)
 {"cmd":"cal","ch":0,"point":"dry"}           // hiệu chuẩn đầu dò 0, điểm khô
 {"cmd":"cal","ch":0,"point":"wet"}           // hiệu chuẩn đầu dò 0, điểm ướt
-{"cmd":"cal_pump"}                           // đo dòng định mức (bơm phải ngâm trong nước)
+{"cmd":"cal_pump"}                           // đo dòng định mức trong một xung có bảo vệ
 {"cmd":"set","low":35,"high":60,"kvpd":3}    // chỉnh ngưỡng
 ```
 
-Telemetry: `irr/<DEVICE_ID>/telemetry` mỗi 10 giây, trạng thái: `irr/<DEVICE_ID>/status`.
+Telemetry gửi qua `irr/<DEVICE_ID>/telemetry` khoảng 10 giây một lần, giữa các xung
+bơm. Trạng thái kết nối nằm ở `irr/<DEVICE_ID>/status`.
+
+INA219 phải khởi tạo được thì firmware mới bật bơm. Khi hiệu chuẩn dòng, đặt bơm
+trong nước và để bơm ở trạng thái chờ. Xung hiệu chuẩn áp dụng giới hạn dòng hiện
+tại. Nếu hai đầu dò lệch hơn 25 điểm phần trăm, bộ điều khiển dừng tưới cho tới
+khi số đo hợp lệ trở lại. Một đầu dò còn tốt vẫn có thể điều khiển tưới.
+
+Firmware giữ ngân sách bơm trong NVS và trừ trước thời lượng mỗi xung. Khi chưa
+có đồng hồ hợp lệ, thiết bị tiếp tục dùng số dư đã lưu. Lần đồng bộ giờ đầu tiên
+gán ngân sách chưa có ngày cho ngày hiện tại. Sau đó, ngân sách được cấp lại khi
+đồng hồ xác nhận đã sang ngày mới. Ngân sách còn dưới hai giây sẽ không bắt đầu
+xung mới.
 
 ## Trạng thái
 
-Lõi C: biên dịch sạch với `-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror`, kiểm thử đơn vị đạt,
-cppcheck MISRA addon không còn vi phạm ngoài ngoại lệ DEV-001.
-Firmware ESP32:  được kiểm chứng trên phần cứng.
-
-.
+CI chạy kiểm thử lõi, biên dịch C với cảnh báo là lỗi, chạy cppcheck và build
+firmware ESP32. Cần đo tín hiệu PWM trên bo thật để nghiệm thu thời gian tắt bơm
+khi broker ngắt kết nối, phao đổi trạng thái hoặc thiết bị khởi động lại.
